@@ -1,0 +1,62 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "darwin"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id           Int           @id @default(autoincrement())
+  name         String
+  industry     String?
+  website      String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  contacts     Contact[]
+  interactions Interaction[]
+}
+
+model Contact {
+  id                   Int           @id @default(autoincrement())
+  companyId            Int
+  name                 String
+  title                String?
+  email                String?
+  phone                String?
+  buyingRole           String?       
+  relationshipStrength String?       
+  notes                String?
+  company              Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  interactions         Interaction[]
+  tasks                Task[]
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+}
+
+model Interaction {
+  id        Int      @id @default(autoincrement())
+  contactId Int
+  companyId Int
+  type      String   
+  date      DateTime @default(now())
+  summary   String
+  nextSteps String?
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id        Int       @id @default(autoincrement())
+  contactId Int
+  title     String
+  dueDate   DateTime?
+  status    String    @default("pending") 
+  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}

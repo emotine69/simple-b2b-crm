@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: b2b-crm-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npx prisma generate
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Bạn sẽ cung cấp DATABASE_URL từ database (VD: Supabase) trên Dashboard của Render
+      - key: PORT
+        value: 10000
